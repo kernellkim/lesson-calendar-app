@@ -2447,7 +2447,7 @@ body { margin: 0; }
         html += '<div class="slot" data-i="' + x.i + '"><b>' + (k ? '' : d[1]) + '</b><select class="who" aria-label="누구 시간">' +
           people.map(function (id) { return '<option value="' + esc(id) + '"' + (id === t.memberId ? ' selected' : '') + '>' + esc(slotLabel(id)) + '</option>'; }).join('') +
           '</select><input type="time" step="300" value="' + esc(t.start) + '"><select class="dur"><option value="30"' + (dur === 30 ? ' selected' : '') + '>30분</option><option value="50"' + (dur === 50 ? ' selected' : '') + '>50분</option></select>' +
-          (mine.length > 1 ? '<button type="button" class="btn slot-x" aria-label="이 시간 지우기">×</button>' : '<span></span>') + '</div>';
+          '<button type="button" class="btn slot-x" aria-label="이 시간 지우기">×</button>' + '</div>';
       });
       html += '<button type="button" class="btn slot-add" data-d="' + d[0] + '">+ ' + d[1] + '요일 시간 추가</button>';
     });
@@ -3098,7 +3098,13 @@ body { margin: 0; }
   }
   $('#g-slots').addEventListener('click', function (e) {
     var x = e.target.closest('.slot-x'), add = e.target.closest('.slot-add');
-    if (x) { eState.plan.splice(Number(x.closest('.slot').getAttribute('data-i')), 1); renderSlots(); }
+    if (x) {
+      var i = Number(x.closest('.slot').getAttribute('data-i')), day = eState.plan[i].day;
+      eState.plan.splice(i, 1);
+      // the last time of a weekday: the weekday itself is removed (its box is unchecked); saving then clears that weekday's unsigned lessons after a confirm
+      if (!eState.plan.some(function (p) { return p.day === day; })) document.querySelector('#g-days input[value="' + day + '"]').checked = false;
+      updateEnrHints();
+    }
     else if (add) {
       var d = Number(add.getAttribute('data-d')), last = eState.plan.filter(function (p) { return p.day === d; }).pop();
       eState.plan.push({ day: d, start: last ? last.end : $('#g-start').value, end: last ? fromMin(toMin(last.end) + (toMin(last.end) - toMin(last.start))) : $('#g-end').value, memberId: eState.self });

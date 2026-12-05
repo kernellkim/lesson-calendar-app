@@ -382,7 +382,7 @@ body { margin: 0; }
 .paper .rows td { padding: 0.5mm 2mm; }
 .paper .sig { display: block; margin: 0 auto; height: 8.6mm; width: auto; max-width: 100%; fill: none; stroke: #000; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .paper .seal { position: relative; display: inline-block; }
-.paper .seal-sig { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 12mm; width: auto; max-width: none; margin: 0; pointer-events: none; }
+.paper .seal-sig { position: absolute; left: 50%; top: 50%; width: 36mm; height: 12mm; max-width: none; margin: -6mm 0 0 -18mm; transform: none; pointer-events: none; }   /* fixed size + margins instead of translate/auto width: PDF engines place it exactly over (인) */
 .sigprev { height: calc(var(--u) * 3); width: auto; max-width: 100%; fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 #signm { z-index: 11; }   /* the pad also opens above the 설정·백업 sheet */
 #confm { z-index: 12; }   /* confirm popups (노쇼 처리 etc.) must sit above the sign pad */

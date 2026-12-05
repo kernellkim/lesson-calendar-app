@@ -706,7 +706,6 @@ body { margin: 0; }
         <label class="seg"><input type="checkbox" value="0"><span>일</span></label>
       </div>
     </fieldset>
-    <p class="help">강습료는 수업 시간(30분 30,000원 / 50분 50,000원)에 회원이 서명한 수업 수를 곱해서 자동으로 계산돼요.</p>
     <div class="row2">
       <label class="fld"><span>시작</span><input type="time" id="g-start" step="300"></label>
       <div class="fld"><span>수업 시간</span>
@@ -719,7 +718,6 @@ body { margin: 0; }
     </div>
     <div id="g-slots"></div>
     <div id="g-lessons-box" hidden><p class="help" id="g-lessons"></p></div>
-    <p class="help" id="g-del-help" hidden>삭제하면 아직 진행 전인 연결 수업도 달력에서 함께 지워져요.</p>
     <button type="button" class="btn" id="btn-eseal" hidden>신청서 사인 지우기</button>
     <p class="err" id="g-msg" role="alert" hidden></p>
     <div class="actions">
@@ -2483,7 +2481,7 @@ body { margin: 0; }
       });
       html += '<button type="button" class="btn slot-add" data-d="' + d[0] + '">+ ' + d[1] + '요일 시간 추가</button>';
     });
-    $('#g-slots').innerHTML = html ? '<p class="help">요일마다 시간을 정해 주세요. 가족이 한 신청서를 같이 쓰면 시간마다 누구 수업인지 고르고, 같은 요일에 시간을 더 넣을 수 있어요.</p>' + html +
+    $('#g-slots').innerHTML = html ? html +
       '<div class="slot-fam"><input type="text" id="g-fam" placeholder="가족 이름 추가" autocomplete="off"><button type="button" class="btn" id="g-fam-add">추가</button></div>' : '';
   }
   // the top 시작/수업 시간 is only the default: rows still at the old default follow it
@@ -2573,7 +2571,6 @@ body { margin: 0; }
     $('#btn-edel').hidden = !enr;
     var sm = enr && state.members.find(function (x) { return x.id === enr.memberId; });
     $('#btn-eseal').hidden = !(sm && validSign(sm.seal));
-    $('#g-del-help').hidden = !enr;
     $('#g-msg').hidden = true;
     $('#btn-esave').disabled = false;
     $('#esheet').hidden = false;

@@ -295,6 +295,14 @@ body { margin: 0; }
 .mc { display: flex; flex-direction: column; gap: calc(var(--u) * 0.375); border: 1px solid var(--border); border-radius: calc(var(--u) * 0.375); padding: calc(var(--u) * 0.625); margin-bottom: calc(var(--u) * 0.5); }
 .mc .btn { height: auto; white-space: normal; text-align: left; justify-content: flex-start; }
 .hrow { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 0.5); margin-top: calc(var(--u) * 0.5); }
+.bmeta { display: flex; gap: calc(var(--u) * 0.75); flex-wrap: wrap; }
+.bsec { margin: calc(var(--u) * 0.5) 0 0; padding-top: calc(var(--u) * 0.75); border-top: 1px solid var(--border); font-size: calc(var(--u) * 0.9375); font-weight: 600; }
+#backup .fld > span, .seal-d summary { font-weight: 600; font-size: calc(var(--u) * 0.875); }
+#backup small { font-weight: 400; font-size: calc(var(--u) * 0.75); color: var(--text-muted); margin-left: calc(var(--u) * 0.375); }
+.seal-d { border: 1px solid var(--border); border-radius: calc(var(--u) * 0.375); padding: 0 calc(var(--u) * 0.75); }
+.seal-d summary { cursor: pointer; padding: calc(var(--u) * 0.75) 0; min-height: 44px; box-sizing: border-box; }
+.seal-d[open] summary { border-bottom: 1px solid var(--border); margin-bottom: calc(var(--u) * 0.5); }
+.seal-d .stack { padding-bottom: calc(var(--u) * 0.75); }
 .help { margin: 0; font-size: calc(var(--u) * 0.8125); color: var(--text-muted); }
 .stack { display: flex; flex-direction: column; gap: calc(var(--u) * 0.5); }
 
@@ -616,24 +624,27 @@ body { margin: 0; }
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="backup-title">
     <div class="grab"></div>
     <h2 id="backup-title">백업·복원</h2>
-    <p class="help">일정은 이 기기의 브라우저 저장소에 들어 있어요. 앱을 지우거나 폰을 바꾸면 사라질 수 있으니 가끔 백업 파일을 받아 두세요.</p>
-    <p class="help" id="backup-count"></p>
-    <p class="help" id="app-version"></p>
-    <label class="fld"><span>강사명 (신청서와 현황에 인쇄돼요)</span><input type="text" id="s-inst" autocomplete="off"></label>
-    <div class="fld"><span>내 사인 (신청서 담당자 (인)에 인쇄돼요)</span>
+    <p class="help bmeta"><span id="backup-count"></span><span id="app-version"></span></p>
+    <h3 class="bsec">인쇄 설정</h3>
+    <label class="fld"><span>강사명 <small>신청서·현황에 인쇄돼요</small></span><input type="text" id="s-inst" autocomplete="off"></label>
+    <label class="fld"><span>종목 표기 <small>현황 오른쪽 위 · 비워도 돼요</small></span><input type="text" id="s-label" autocomplete="off" placeholder="예: 오전헬스"></label>
+    <details class="seal-d" id="seal-d">
+      <summary>내 사인 <small>신청서 담당자 (인)에 인쇄돼요</small></summary>
       <div id="s-seal-prev"></div>
       <div class="stack">
         <button type="button" class="btn" id="btn-seal" style="flex:none">내 사인 등록</button>
         <button type="button" class="btn" id="btn-seal-del" style="flex:none" hidden>사인 지우기</button>
       </div>
-    </div>
-    <label class="fld"><span>종목 표기 (현황 오른쪽 위, 비워도 돼요)</span><input type="text" id="s-label" autocomplete="off" placeholder="예: 오전헬스"></label>
+    </details>
+    <h3 class="bsec">백업 파일</h3>
+    <p class="help">일정은 이 기기에만 저장돼요. 앱을 지우거나 폰을 바꾸면 사라질 수 있으니 가끔 파일로 받아 두세요.</p>
     <div class="stack">
       <button type="button" class="btn primary" id="btn-export" style="flex:none">백업 파일 내보내기</button>
       <button type="button" class="btn" id="btn-import" style="flex:none">백업 파일에서 복원</button>
       <input type="file" id="file-import" accept="application/json,.json" hidden>
     </div>
     <p class="err" id="backup-msg" role="status" hidden></p>
+    <h3 class="bsec">클라우드 백업</h3>
     <div id="cloud-out">
       <p class="help">로그인하면 일정이 클라우드에도 저장돼서 폰을 바꿔도 이어서 쓸 수 있어요. 처음이면 자동으로 가입돼요.</p>
       <label class="fld"><span>이메일</span><input type="email" id="c-email" autocomplete="email"></label>
@@ -3261,6 +3272,7 @@ body { margin: 0; }
     state.settings.trainerSeal = ''; saveSettings(); renderSeal();
   });
   function openBackup() {
+    $('#seal-d').open = false;   // 내 사인 starts folded
     renderSeal();
     showVersion(); renderSync();
     $('#backup-count').textContent = '저장된 수업 ' + state.events.length + '개 · 신청서 ' + state.enrollments.length + '건';

@@ -296,10 +296,15 @@ body { margin: 0; }
 .mc { display: flex; flex-direction: column; gap: calc(var(--u) * 0.375); border: 1px solid var(--border); border-radius: calc(var(--u) * 0.375); padding: calc(var(--u) * 0.625); margin-bottom: calc(var(--u) * 0.5); }
 .mc .btn { height: auto; white-space: normal; text-align: left; justify-content: flex-start; }
 .hrow { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 0.5); margin-top: calc(var(--u) * 0.5); }
+.bsec.first { border-top: 0; padding-top: 0; margin-top: 0; }
+#esheet.scrim .panel, #esheet .panel { gap: calc(var(--u) * 1); }
+#g-days-box .bsec { margin-bottom: calc(var(--u) * 0.75); }
+#g-days-box legend { padding: 0; margin-bottom: calc(var(--u) * 0.375); }
+#g-slots .seal-d summary small { margin-left: calc(var(--u) * 0.5); }
 .bmeta { display: flex; gap: calc(var(--u) * 0.75); flex-wrap: wrap; }
 .bsec { margin: calc(var(--u) * 0.5) 0 0; padding-top: calc(var(--u) * 0.75); border-top: 1px solid var(--border); font-size: calc(var(--u) * 0.9375); font-weight: 600; }
 #backup .fld > span, #esheet .fld > span, #sheet .fld > span, #esheet legend, #sheet legend, .seal-d summary { font-weight: 600; font-size: calc(var(--u) * 0.875); }
-#backup small { font-weight: 400; font-size: calc(var(--u) * 0.75); color: var(--text-muted); margin-left: calc(var(--u) * 0.375); }
+#backup small, #g-slots small { font-weight: 400; font-size: calc(var(--u) * 0.75); color: var(--text-muted); margin-left: calc(var(--u) * 0.375); }
 .seal-d { border: 1px solid var(--border); border-radius: calc(var(--u) * 0.375); padding: 0 calc(var(--u) * 0.75); }
 .seal-d summary { cursor: pointer; padding: calc(var(--u) * 0.75) 0; min-height: 44px; box-sizing: border-box; }
 .seal-d[open] summary { border-bottom: 1px solid var(--border); margin-bottom: calc(var(--u) * 0.5); }
@@ -684,6 +689,7 @@ body { margin: 0; }
       <label class="fld" id="g-rend-box" hidden><span>종료일</span><input type="date" id="g-rend"></label>
       <p class="note" id="g-rep-note" hidden></p>
     </fieldset>
+    <h3 class="bsec first">회원 정보</h3>
     <label class="fld"><span>성명</span><input type="text" id="g-name" list="g-members" autocomplete="off" placeholder="예: 김민지"></label>
     <datalist id="g-members"></datalist>
     <div class="row2">
@@ -692,6 +698,7 @@ body { margin: 0; }
     </div>
     <label class="fld"><span>연락처</span><input type="tel" id="g-phone" autocomplete="off" placeholder="010-0000-0000"></label>
     <div class="stack" id="g-month-box">
+    <h3 class="bsec">강습 기간</h3>
     <label class="fld"><span>강습 월</span><input type="month" id="g-month"></label>
     <div class="row2">
       <label class="fld"><span>등록 기간 시작</span><input type="date" id="g-ps"></label>
@@ -699,6 +706,7 @@ body { margin: 0; }
     </div>
     </div>
     <fieldset id="g-days-box">
+      <h3 class="bsec">강습 일정</h3>
       <legend>강습 요일</legend>
       <div class="segs" id="g-days">
         <label class="seg"><input type="checkbox" value="2"><span>화</span></label>
@@ -2472,8 +2480,9 @@ body { margin: 0; }
       });
       html += '<button type="button" class="btn slot-add" data-d="' + d[0] + '">+ ' + d[1] + '요일 시간 추가</button>';
     });
-    $('#g-slots').innerHTML = html ? html +
-      '<div class="slot-fam"><input type="text" id="g-fam" placeholder="가족 이름 추가" autocomplete="off"><button type="button" class="btn" id="g-fam-add">추가</button></div>' : '';
+    var sum = eState.plan.filter(function (p) { return on.some(function (d) { return d[0] === p.day; }); }).map(function (p) { return ENR_DAYS.find(function (d) { return d[0] === p.day; })[1] + ' ' + p.start; }).join(' · ');
+    $('#g-slots').innerHTML = html ? '<details class="seal-d" id="slots-d"' + (eState.slotsOpen ? ' open' : '') + '><summary>요일별 시간<small>' + esc(sum) + '</small></summary>' + html +
+      '<div class="slot-fam"><input type="text" id="g-fam" placeholder="가족 이름 추가" autocomplete="off"><button type="button" class="btn" id="g-fam-add">추가</button></div></details>' : '';
   }
   // the top 시작/수업 시간 is only the default: rows still at the old default follow it
   function retime() {
@@ -2525,6 +2534,7 @@ body { margin: 0; }
   // date (optional): opened from the calendar, so start with that day's month and weekday
   // start (optional, "HH:MM"): opened from a Week-view cell, 50 minutes long like the default
   function openEnr(enr, date, start) {
+    eState.slotsOpen = !enr;   // times start folded when editing, open on a new form
     eState.editing = enr ? enr.id : null;
     eState.date = !enr && date ? date : null;
     document.querySelector('input[name=g-rep][value=one]').checked = true;
@@ -3130,6 +3140,7 @@ body { margin: 0; }
       renderSlots();
     } else if (e.target.id === 'g-fam-add') addFamily();
   });
+  $('#g-slots').addEventListener('toggle', function (e) { if (e.target.id === 'slots-d') eState.slotsOpen = e.target.open; }, true);   // toggle does not bubble: listen while capturing
   $('#g-slots').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'g-fam') { e.preventDefault(); addFamily(); } });
   $('#g-name').addEventListener('input', renderSlots);
   $('#g-dur').addEventListener('change', function (e) {

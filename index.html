@@ -497,6 +497,14 @@ body { margin: 0; }
       </div>
     </fieldset>
     <label class="fld"><span>메모</span><textarea id="f-memo" rows="2" placeholder="예: 하체 루틴, 10회 중 3회차"></textarea></label>
+    <fieldset id="rep-box">
+      <legend>적용 범위</legend>
+      <div class="segs">
+        <label class="seg"><input type="radio" name="f-rep" value="one" checked><span>이 수업만</span></label>
+        <label class="seg"><input type="radio" name="f-rep" value="week" id="f-rep-week"><span id="f-rep-week-t">이후 같은 요일 반복</span></label>
+      </div>
+      <p class="help">시간·회원·메모·상태 변경을 이후 같은 요일의 서명 안 된 수업에도 적용해요. 날짜 변경은 이 수업만 바뀌어요.</p>
+    </fieldset>
     <p class="note" id="f-note" hidden></p>
     <p class="err" id="f-msg" role="alert" hidden></p>
     <div class="actions">
@@ -1596,6 +1604,10 @@ body { margin: 0; }
     $('#seg-done').hidden = ev.status !== 'done'; // done only comes from a member signature
     $('#f-msg').hidden = true;
     $('#btn-save').disabled = false;
+    var nRep = lessonsFrom(ev, { sameWeekday: true }).length;   // this lesson + later same weekday of the same member
+    document.querySelector('input[name=f-rep][value=one]').checked = true;
+    $('#f-rep-week').disabled = nRep < 2;
+    $('#f-rep-week-t').textContent = '이후 같은 요일(' + dowLetter(ev.date) + ') 반복 (' + nRep + '개)';
     dur = toMin($('#f-end').value) - toMin($('#f-start').value) === 30 ? 30 : 50; // lessons are 30 or 50 min
     document.querySelector('#f-dur input[value="' + dur + '"]').checked = true;
     var names = {};
@@ -1630,7 +1642,9 @@ body { margin: 0; }
         var md = memberData(); md.members = state.members.slice();   // a name that matches no member becomes a new member, but only once the save goes through
         var mem = Members.ensure(md, title, oldEnr ? (oldEnr.dong && oldEnr.ho ? oldEnr.dong + '|' + oldEnr.ho : '') : '', { anyHousehold: true });
         var memberChanged = !!old.id && old.memberId !== mem.id, scope = null;
-        if (memberChanged) {
+        var repWeek = $('#f-rep-week').checked;   // 이후 같은 요일 반복: the edit also goes to later unsigned lessons of the same weekday
+        if (memberChanged && repWeek) scope = 'week';
+        else if (memberChanged) {
           // which lessons change member: this one, later same weekday, all later, or everything of the old member (same helper as the delete dialog)
           var nWeek = lessonsFrom(old, { sameWeekday: true }).length, nAfter = lessonsFrom(old).length;
           var nAll = state.events.filter(function (x) { return x.memberId === old.memberId; }).length;
@@ -1647,13 +1661,20 @@ body { margin: 0; }
         if (old.id && (old.start !== start || old.end !== end)) {
           // later lessons on the same weekday, still unsigned
           after = lessonsFrom(old, { sameWeekday: true }).filter(function (x) { return x.id !== old.id && x.status === 'scheduled'; });
-          var choice = await askTimeChange(old, start, end, after.length + 1);
+          var choice = repWeek ? 'after' : await askTimeChange(old, start, end, after.length + 1);
           if (!choice) { $('#btn-save').disabled = false; return; }
           if (choice === 'one') after = [];
           else {
             after.forEach(function (x) { x.start = start; x.end = end; });
           }
         }
+        // memo / status typed for this lesson also go to the later ones when the repeat is chosen
+        var touched = [];
+        if (repWeek) lessonsFrom(old, { sameWeekday: true }).forEach(function (x) {
+          if (x.id === old.id || x.status !== 'scheduled') return;
+          if (memo !== (old.memo || '')) { x.memo = memo; touched.push(x); }
+          if (st !== old.status && (st === 'cancelled' || st === 'scheduled')) { x.status = st; touched.push(x); }
+        });
         // moved by hand (another day, or a new time for this lesson only): the 신청서 form never deletes or regenerates it. A time change for all later lessons is a plan-level change, not a hand edit.
         if (old.id && (old.date !== date || ((old.start !== start || old.end !== end) && !after.length))) upd.manual = true;
         if (memberChanged) {
@@ -1670,10 +1691,10 @@ body { margin: 0; }
           $('#undo-text').textContent = mv.moved + '개 수업의 회원을 변경했어요' + (made.length ? ' · 신청서 ' + made.length + '건 생성' : '');
           $('#undo').hidden = false;
           clearTimeout(undoTimer); undoTimer = setTimeout(function () { $('#undo').hidden = true; undoData = null; }, 5000);
-        } else if (after.length) {
+        } else if (after.length || touched.length) {
           state.events[state.events.findIndex(function (x) { return x.id === upd.id; })] = upd;
           lsSave(); syncEnrFromLessons(old.enrollmentId);
-          toast((after.length + 1) + '개 수업 시간을 바꿨어요');
+          toast((new Set(after.concat(touched)).size + 1) + '개 수업을 바꿨어요');
         } else {
           await put(upd);
           toast('수정했어요');

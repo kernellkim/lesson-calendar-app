@@ -720,7 +720,6 @@ body { margin: 0; }
       <input type="hidden" id="g-end">
     </div>
     <div id="g-slots"></div>
-    <div id="g-lessons-box" hidden><p class="help" id="g-lessons"></p></div>
     <button type="button" class="btn" id="btn-eseal" hidden>신청서 사인 지우기</button>
     <p class="err" id="g-msg" role="alert" hidden></p>
     <div class="actions">
@@ -2568,11 +2567,6 @@ body { margin: 0; }
     $('#g-members').innerHTML = Object.keys(names).sort().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
     var lessons = enr ? lessonsFor(enr) : [];
     eState.hasLessons = lessons.length > 0;   // a new 신청서 (or one without lessons yet) always gets its lessons put on the calendar
-    $('#g-lessons-box').hidden = !lessons.length;
-    if (lessons.length) {
-      $('#g-lessons').innerHTML = '달력에 수업 ' + lessons.length + '회 (첫 수업 ' + mdLabel(lessons[0].date) + ' ~ 마지막 수업 ' + mdLabel(lessons[lessons.length - 1].date) + ')<br>' +
-        '요일·시간을 바꿔 저장하면 서명 안 된 오늘 이후 수업이 바뀌어요. 서명한 수업은 그대로예요.';
-    }
     $('#btn-edel').hidden = !enr;
     var sm = enr && state.members.find(function (x) { return x.id === enr.memberId; });
     $('#btn-eseal').hidden = !(sm && validSign(sm.seal));

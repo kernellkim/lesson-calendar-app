@@ -2559,6 +2559,7 @@ body { margin: 0; }
     if (!$('#g-ho').value) $('#g-ho').value = prev.ho;
     if (!$('#g-phone').value) $('#g-phone').value = prev.phone;
     if (!document.querySelector('#g-days input:checked')) setDays(prev.days);
+    if (eState.date) { updateEnrHints(); return; }   // opened from the calendar: keep the time that was picked there, not the 신청서's
     $('#g-start').value = prev.start; $('#g-end').value = prev.end;
     eState.plan = JSON.parse(JSON.stringify(Members.cleanPlan(prev.plan) || Members.planFromSlots(prev))).map(function (p) { p.memberId = p.memberId === prev.memberId ? '' : p.memberId; return p; });
     eState.def = { start: prev.start, end: prev.end };

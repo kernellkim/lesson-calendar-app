@@ -1,5 +1,5 @@
 /* Service worker: makes the app open offline. Bump CACHE when you change app files. */
-const CACHE = 'lesson-calendar-v128';
+const CACHE = 'lesson-calendar-v129';
 const SHELL = [
   './',
   './index.html',

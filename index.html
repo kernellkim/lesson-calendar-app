@@ -135,6 +135,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .time small { display: block; font-weight: 400; font-size: calc(var(--u) * 0.75); color: var(--text-muted); }
 .who { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .who b { font-weight: 600; font-size: calc(var(--u) * 1); overflow-wrap: anywhere; }
+.who em span { display: block; }
 .who em { font-style: normal; font-size: calc(var(--u) * 0.8125); color: var(--text-muted); overflow-wrap: anywhere; }
 .pill { align-self: flex-start; font-size: calc(var(--u) * 0.6875); font-weight: 600; padding: 1px calc(var(--u) * 0.5); border-radius: calc(var(--u) * 0.25); margin-top: calc(var(--u) * 0.1875); }
 .pill.done { background: var(--surface-2); color: var(--text-muted); }
@@ -297,12 +298,14 @@ body { margin: 0; }
 .hrow { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 0.5); margin-top: calc(var(--u) * 0.5); }
 .bmeta { display: flex; gap: calc(var(--u) * 0.75); flex-wrap: wrap; }
 .bsec { margin: calc(var(--u) * 0.5) 0 0; padding-top: calc(var(--u) * 0.75); border-top: 1px solid var(--border); font-size: calc(var(--u) * 0.9375); font-weight: 600; }
-#backup .fld > span, .seal-d summary { font-weight: 600; font-size: calc(var(--u) * 0.875); }
+#backup .fld > span, #esheet .fld > span, #sheet .fld > span, #esheet legend, #sheet legend, .seal-d summary { font-weight: 600; font-size: calc(var(--u) * 0.875); }
 #backup small { font-weight: 400; font-size: calc(var(--u) * 0.75); color: var(--text-muted); margin-left: calc(var(--u) * 0.375); }
 .seal-d { border: 1px solid var(--border); border-radius: calc(var(--u) * 0.375); padding: 0 calc(var(--u) * 0.75); }
 .seal-d summary { cursor: pointer; padding: calc(var(--u) * 0.75) 0; min-height: 44px; box-sizing: border-box; }
 .seal-d[open] summary { border-bottom: 1px solid var(--border); margin-bottom: calc(var(--u) * 0.5); }
 .seal-d .stack { padding-bottom: calc(var(--u) * 0.75); }
+.seal-d #s-seal-prev { display: flex; justify-content: center; }
+.seal-d .sigprev { margin: 0 auto; }
 .help { margin: 0; font-size: calc(var(--u) * 0.8125); color: var(--text-muted); }
 .stack { display: flex; flex-direction: column; gap: calc(var(--u) * 0.5); }
 
@@ -2302,15 +2305,17 @@ body { margin: 0; }
     }
     $('#enr-list').innerHTML = list.map(function (e) {
       var pt = planText(e), fam = enrCountsText(e);
-      var meta = (pt ? [pt, enrCount(e) + '회' + (fam ? ' (' + fam + ')' : ''), fmt(enrFee(e)) + '원'] : [dayText(e, '·') || '요일 미정', timeText(e), enrCount(e) + '회' + (fam ? ' (' + fam + ')' : ''), fmt(enrFee(e)) + '원']).join(' · ');
+      // lines: the schedule (one line per person on a family 신청서), then the count and fee
+      var sched = pt ? pt.split(', ') : [(dayText(e, '·') || '요일 미정') + ' ' + timeText(e)];
+      var meta = sched.concat([enrCount(e) + '회' + (fam ? ' (' + fam + ')' : '') + ' · ' + fmt(enrFee(e)) + '원']).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
       if (sel.on) return '<li class="enr hh" style="' + hh(householdKey(e)) + '"><span class="bar"></span>' +
         '<button type="button" class="enr-main pick" data-esel="' + esc(e.id) + '"><span class="selbox" data-selbox="' + esc(e.id) + '"></span>' +
           '<span class="unit">' + esc(e.dong) + '동<small>' + esc(e.ho) + '호</small></span>' +
-          '<span class="who"><b>' + esc(listName(e)) + '</b><em>' + esc(meta) + '</em></span></button></li>';
+          '<span class="who"><b>' + esc(listName(e)) + '</b><em>' + meta + '</em></span></button></li>';
       return '<li class="enr hh" style="' + hh(householdKey(e)) + '"><span class="bar"></span>' +
         '<button type="button" class="enr-main" data-eedit="' + esc(e.id) + '">' +
           '<span class="unit">' + esc(e.dong) + '동<small>' + esc(e.ho) + '호</small></span>' +
-          '<span class="who"><b>' + esc(listName(e)) + '</b><em>' + esc(meta) + '</em></span>' +
+          '<span class="who"><b>' + esc(listName(e)) + '</b><em>' + meta + '</em></span>' +
         '</button>' +
         '<button type="button" class="csign ' + (!validSign(e.confirm) ? '' : confirmStale(e) ? 'stale' : 'ok') + '" data-econfirm="' + esc(e.id) + '">' +
           (!validSign(e.confirm) ? '사인 받기' : confirmStale(e) ? '변경됨 · 다시 사인' : '사인 완료 ✓') + '</button>' +

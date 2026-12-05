@@ -3093,8 +3093,10 @@ body { margin: 0; }
   function addFamily() {
     var n = Members.clean($('#g-fam').value);
     if (!n) return;
-    if (eState.extra.indexOf(n) < 0 && !state.members.some(function (m) { return Members.norm(m.name) === Members.norm(n) && slotPeople().indexOf(m.id) >= 0; })) eState.extra.push(n);
+    var dup = eState.extra.indexOf(n) >= 0 || state.members.some(function (m) { return Members.norm(m.name) === Members.norm(n) && slotPeople().indexOf(m.id) >= 0; });
+    if (!dup) eState.extra.push(n);
     renderSlots();
+    toast(dup ? n + ' 님은 이미 목록에 있어요' : n + ' 님을 추가했어요. 위 시간 줄의 이름 칸에서 고를 수 있어요');   // the name only shows up in each row's 누구 시간 dropdown
   }
   $('#g-slots').addEventListener('click', async function (e) {
     var x = e.target.closest('.slot-x'), add = e.target.closest('.slot-add');

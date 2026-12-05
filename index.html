@@ -2957,6 +2957,14 @@ body { margin: 0; }
       for (var i = 0; i < papers.length; i++) {
         var clone = papers[i].cloneNode(true);
         clone.style.transform = 'none';
+        // html2canvas misplaces absolutely positioned inline SVGs: draw each seal as an <img> (stroke style written into the SVG itself)
+        clone.querySelectorAll('svg.seal-sig').forEach(function (sv) {
+          var d = sv.querySelector('path').getAttribute('d');
+          var img = document.createElement('img');
+          img.className = 'seal-sig';
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + SW + ' ' + SH + '" width="' + SW + '" height="' + SH + '"><path d="' + d + '" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+          sv.replaceWith(img);
+        });
         host.appendChild(clone);
         var land = clone.classList.contains('land');
         var canvas = await html2canvas(clone, { scale: 2, backgroundColor: '#fff' });

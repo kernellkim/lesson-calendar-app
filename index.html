@@ -2184,18 +2184,6 @@ body { margin: 0; }
       return personName(l0) + ' ' + n;
     }).join(' · ');
   }
-  // weekly plan as text with names, when more than one person has a time ("화 08:00 함민, 화 11:00 함설"); '' otherwise
-  function planText(enr) {
-    var pl = Members.cleanPlan(enr.plan);
-    var who = {}; (pl || []).forEach(function (p) { who[p.memberId] = 1; });
-    if (Object.keys(who).length < 2) return '';
-    var dn = {}; ENR_DAYS.forEach(function (d) { dn[d[0]] = d[1]; });
-    var order = function (p) { return (p.day - WEEK_START + 7) % 7; };
-    return pl.slice().sort(function (a, b) { return order(a) - order(b) || (a.start < b.start ? -1 : 1); }).map(function (p) {
-      var m = state.members.find(function (x) { return x.id === p.memberId; });
-      return dn[p.day] + ' ' + p.start + (m ? ' ' + m.name : '');
-    }).join(', ');
-  }
   function dayText(enr, sep) {
     return ENR_DAYS.filter(function (d) { return enr.days.indexOf(d[0]) >= 0; }).map(function (d) { return d[1]; }).join(sep);
   }
@@ -2303,10 +2291,9 @@ body { margin: 0; }
       return;
     }
     $('#enr-list').innerHTML = list.map(function (e) {
-      var pt = planText(e), fam = enrCountsText(e);
-      // lines: the schedule (one line per person on a family 신청서), then the count and fee
-      var sched = pt ? pt.split(', ') : [(dayText(e, '·') || '요일 미정') + ' ' + timeText(e)];
-      var meta = sched.concat([enrCount(e) + '회' + (fam ? ' (' + fam + ')' : '') + ' · ' + fmt(enrFee(e)) + '원']).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
+      var fam = enrCountsText(e);
+      // only the signed count (per person on a family 신청서) and the fee; the weekly schedule lives in the 신청서 form
+      var meta = '<span>' + esc(enrCount(e) + '회' + (fam ? ' (' + fam + ')' : '') + ' · ' + fmt(enrFee(e)) + '원') + '</span>';
       if (sel.on) return '<li class="enr hh" style="' + hh(householdKey(e)) + '"><span class="bar"></span>' +
         '<button type="button" class="enr-main pick" data-esel="' + esc(e.id) + '"><span class="selbox" data-selbox="' + esc(e.id) + '"></span>' +
           '<span class="unit">' + esc(e.dong) + '동<small>' + esc(e.ho) + '호</small></span>' +

@@ -2586,6 +2586,12 @@ body { margin: 0; }
     var cur0 = eState.editing && state.enrollments.find(function (e) { return e.id === eState.editing; });
     var mem0 = cur0 && state.members.find(function (m) { return m.id === cur0.memberId; });
     if (mem0 && Members.clean(enr.name) !== mem0.name && !await renameMember(mem0.id, enr.name)) return;
+    // editing a 신청서 (e.g. a placeholder X/000 one) and typing the 동/호 of a 신청서 this month already has = the same family: fold this one into it
+    if (cur0 && !mode) {
+      var hhKey = Members.householdOf(enr.dong, enr.ho);
+      var tgt = hhKey && state.enrollments.find(function (e) { return e.id !== cur0.id && e.month === cur0.month && !(e.dong === 'X' && e.ho === '000') && Members.householdOf(e.dong, e.ho) === hhKey; });
+      if (tgt) return foldEnr(cur0, tgt);
+    }
     // same 동 + 호 and month already has a 신청서 (a family): share it (the first name stays), one lesson set per person
     var form = enr;
     var same = eState.editing ? null : state.enrollments.find(function (e) { return e.dong === enr.dong && e.ho === enr.ho && e.month === enr.month && !(e.dong === 'X' && e.ho === '000'); });   // unknown X/000 people are never one family
@@ -2692,6 +2698,30 @@ body { margin: 0; }
       return;
     }
     toast(changed ? '저장했어요. 서명 안 된 수업 ' + dates.length + '회를 새 일정으로 바꿨어요' : gen ? '저장했어요. 달력에 수업 ' + dates.length + '회를 넣었어요' : '저장했어요');
+  }
+  // Moves every lesson of `src` onto `tgt` (same family, same month), adds src's plan rows to tgt's plan and removes src. Undo = full snapshot (5 s).
+  async function foldEnr(src, tgt) {
+    var cnt = state.events.filter(function (e) { return e.enrollmentId === src.id; }).length;
+    if (!await ask('가족 신청서로 합치기', tgt.dong + '동 ' + tgt.ho + '호 신청서가 이미 있어요.\n' + src.name + ' 님의 수업 ' + cnt + '개를 그 신청서로 옮기고, 이 신청서는 없앨까요?\n(이 화면에서 바꾼 다른 내용은 저장되지 않아요)', '합치기')) return;
+    var snap = JSON.parse(JSON.stringify({ events: state.events, enrollments: state.enrollments, members: state.members, colors: state.settings.colors }));
+    state.events.forEach(function (e) { if (e.enrollmentId === src.id) e.enrollmentId = tgt.id; });
+    var pa = Members.cleanPlan(tgt.plan) || Members.planFromSlots(tgt) || [], pb = Members.cleanPlan(src.plan) || Members.planFromSlots(src) || [], have = {};
+    pa.forEach(function (p) { have[p.day + '|' + p.memberId + '|' + p.start] = 1; });
+    var pl = Members.cleanPlan(pa.concat(pb.filter(function (p) { return !have[p.day + '|' + p.memberId + '|' + p.start]; })));
+    if (pl) {
+      var lf = Members.legacyFields(pl, tgt.memberId);
+      tgt.plan = pl; tgt.days = lf.days; tgt.start = lf.start; tgt.end = lf.end;
+      if (lf.slots) tgt.slots = lf.slots; else delete tgt.slots;
+    }
+    if (!tgt.phone && src.phone) tgt.phone = src.phone;
+    state.enrollments = state.enrollments.filter(function (e) { return e.id !== src.id; });
+    saveAllMemberData();
+    syncEnrFromLessons(tgt.id);
+    closeEnr(); render();
+    undoData = { snap: snap, done: '합치기를 되돌렸어요' };
+    $('#undo-text').textContent = '가족 신청서로 합쳤어요 (수업 ' + cnt + '개)';
+    $('#undo').hidden = false;
+    clearTimeout(undoTimer); undoTimer = setTimeout(function () { $('#undo').hidden = true; undoData = null; }, 5000);
   }
   async function removeEnr() {
     if (!await ask('신청서 삭제', $('#g-name').value.trim() + ' 신청서를 삭제할까요? 서명 전 연결 수업도 달력에서 함께 지워져요.', '삭제')) return;

@@ -3096,10 +3096,11 @@ body { margin: 0; }
     if (eState.extra.indexOf(n) < 0 && !state.members.some(function (m) { return Members.norm(m.name) === Members.norm(n) && slotPeople().indexOf(m.id) >= 0; })) eState.extra.push(n);
     renderSlots();
   }
-  $('#g-slots').addEventListener('click', function (e) {
+  $('#g-slots').addEventListener('click', async function (e) {
     var x = e.target.closest('.slot-x'), add = e.target.closest('.slot-add');
     if (x) {
       var i = Number(x.closest('.slot').getAttribute('data-i')), day = eState.plan[i].day;
+      if (!await ask('시간 지우기', '이 시간을 지울까요?', '지우기')) return;
       eState.plan.splice(i, 1);
       // the last time of a weekday: the weekday itself is removed (its box is unchecked); saving then clears that weekday's unsigned lessons after a confirm
       if (!eState.plan.some(function (p) { return p.day === day; })) document.querySelector('#g-days input[value="' + day + '"]').checked = false;
